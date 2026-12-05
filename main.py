@@ -1,50 +1,24 @@
-"""Indonesia in One Line — entry program.
+#!/usr/bin/env python3
+"""Indonesia in One Line: write one 212-character line to /output/entry.txt."""
 
-One line, at most 280 characters, promoting Indonesia to the world:
-a first-person account of flying in for four days, staying nineteen,
-and losing the return ticket to a sunrise and a 2 a.m. street cart.
-The program writes exactly that line to /output/entry.txt. Pass a
-path as the first argument to write somewhere else instead, which is
-handy for a local dry run.
-"""
+import pathlib
 
-import sys
-from pathlib import Path
+LINE = "I flew to Indonesia for four days and stayed nineteen: sunrise over Mount Bromo cost me a $38 flight change, and the nasi goreng from a cart at 2 a.m. cost me the return ticket, the plan, and any reason to leave."
 
-ENTRY_LINE = (
-    "I flew to Indonesia for four days and stayed nineteen: sunrise "
-    "over Mount Bromo cost me a $38 flight change, and the nasi goreng "
-    "from a cart at 2 a.m. cost me the return ticket, the plan, and any "
-    "reason to leave."
-)
-
-OUTPUT_PATH = Path("/output/entry.txt")
-
-# 212 characters, inside the 1-280 character gate.
+# The gate allows 1-280 characters; this line is 212.
+TARGET = pathlib.Path("/output/entry.txt")
 
 
-def build_entry() -> str:
-    """Return the entry line, enforcing the character gate."""
-    line = ENTRY_LINE
-    if not 1 <= len(line) <= 280:
-        raise ValueError(f"entry is {len(line)} chars, gate allows 1-280")
-    if not line.strip() or "\n" in line:
-        raise ValueError("entry must be a single non-blank line")
-    return line
+def main() -> None:
+    text = LINE.strip()
+    size = len(text)
+    if size < 1 or size > 280:
+        raise SystemExit(f"entry is {size} characters, the gate allows 1-280")
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    TARGET.write_text(text + "\n", encoding="utf-8")
+    back = TARGET.read_text(encoding="utf-8")
+    assert back == text + "\n", "round-trip mismatch"
+    print(f"wrote {TARGET} ({size} characters)")
 
 
-def main(argv: list[str]) -> None:
-    line = build_entry()
-    target = Path(argv[1]) if len(argv) > 1 else OUTPUT_PATH
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(line + "\n", encoding="utf-8")
-    written = target.read_text(encoding="utf-8")
-    if written != line + "\n":
-        raise ValueError("round-trip check failed")
-    if len(written.rstrip("\n")) != len(line):
-        raise ValueError("written length differs from entry length")
-    print(f"wrote {target} ({len(line)} chars)")
-
-
-if __name__ == "__main__":
-    main(sys.argv)
+main()
